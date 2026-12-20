@@ -6,8 +6,9 @@ import {
 } from 'class-validator';
 import {isUri} from '../../../helpers/uri.js';
 import {AMENITIES, Amenity, CITIES, City, Coordinates, HOUSING_TYPES, HousingType} from '../../../types/index.js';
+import {OFFER_LIMITS} from '../../../types/offer-limits.js';
 
-function IsUri(options?: ValidationOptions): PropertyDecorator {
+function validateUri(options?: ValidationOptions): PropertyDecorator {
   return ValidateBy({
     name: 'isUri',
     validator: {validate: isUri},
@@ -17,24 +18,24 @@ function IsUri(options?: ValidationOptions): PropertyDecorator {
 class CoordinatesDto implements Coordinates {
   @IsDefined()
   @IsNumber()
-  @Min(-90)
-  @Max(90)
+  @Min(OFFER_LIMITS.latitude.minimum)
+  @Max(OFFER_LIMITS.latitude.maximum)
   public latitude!: number;
 
   @IsDefined()
   @IsNumber()
-  @Min(-180)
-  @Max(180)
+  @Min(OFFER_LIMITS.longitude.minimum)
+  @Max(OFFER_LIMITS.longitude.maximum)
   public longitude!: number;
 }
 
 export class OfferFieldsDto {
   @IsString()
-  @Length(10, 100)
+  @Length(OFFER_LIMITS.title.minimum, OFFER_LIMITS.title.maximum)
   public title?: string;
 
   @IsString()
-  @Length(20, 1024)
+  @Length(OFFER_LIMITS.description.minimum, OFFER_LIMITS.description.maximum)
   public description?: string;
 
   @Transform(({value}) => typeof value === 'string' ? value.toUpperCase() : value)
@@ -45,13 +46,13 @@ export class OfferFieldsDto {
   @IsIn(CITIES)
   public city?: City;
 
-  @IsUri()
+  @validateUri()
   public previewImage?: string;
 
   @IsArray()
-  @ArrayMinSize(6)
-  @ArrayMaxSize(6)
-  @IsUri({each: true})
+  @ArrayMinSize(OFFER_LIMITS.photos)
+  @ArrayMaxSize(OFFER_LIMITS.photos)
+  @validateUri({each: true})
   public images?: string[];
 
   @IsBoolean()
@@ -60,33 +61,33 @@ export class OfferFieldsDto {
   @ValidateBy({
     name: 'isRoundedRating',
     validator: {
-      validate: (value: unknown) => typeof value === 'number' && Number.isInteger(value * 10),
+      validate: (value: unknown) => typeof value === 'number' && Number.isInteger(value * OFFER_LIMITS.rating.scale),
     },
   })
-  @Min(1)
-  @Max(5)
+  @Min(OFFER_LIMITS.rating.minimum)
+  @Max(OFFER_LIMITS.rating.maximum)
   public rating?: number;
 
   @IsIn(HOUSING_TYPES)
   public housingType?: HousingType;
 
   @IsInt()
-  @Min(1)
-  @Max(8)
+  @Min(OFFER_LIMITS.rooms.minimum)
+  @Max(OFFER_LIMITS.rooms.maximum)
   public rooms?: number;
 
   @IsInt()
-  @Min(1)
-  @Max(10)
+  @Min(OFFER_LIMITS.guests.minimum)
+  @Max(OFFER_LIMITS.guests.maximum)
   public guests?: number;
 
   @IsNumber()
-  @Min(100)
-  @Max(100000)
+  @Min(OFFER_LIMITS.price.minimum)
+  @Max(OFFER_LIMITS.price.maximum)
   public price?: number;
 
   @IsArray()
-  @ArrayMinSize(1)
+  @ArrayMinSize(OFFER_LIMITS.amenities.minimum)
   @ArrayUnique()
   @IsIn(AMENITIES, {each: true})
   public amenities?: Amenity[];

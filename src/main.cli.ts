@@ -2,12 +2,14 @@
 import 'reflect-metadata';
 import process from 'node:process';
 import chalk from 'chalk';
-import {CLIApplication, GenerateCommand, HelpCommand, ImportCommand, VersionCommand} from './cli/index.js';
+import {CLIApplication, GENERATE_COMMAND, HELP_COMMAND, ImportCommand, VERSION_COMMAND} from './cli/index.js';
+import {getErrorMessage} from './shared/helpers/index.js';
 
-const application = new CLIApplication();
-application.registerCommands([new HelpCommand(), new VersionCommand(), new ImportCommand(), new GenerateCommand()]);
-
-application.processCommand(process.argv.slice(2)).catch((error: Error) => {
-  console.error(chalk.red(error.message));
+try {
+  const application = new CLIApplication();
+  application.registerCommands([HELP_COMMAND, VERSION_COMMAND, new ImportCommand(), GENERATE_COMMAND]);
+  await application.processCommand(process.argv.slice(2));
+} catch (error) {
+  console.error(chalk.red(getErrorMessage(error)));
   process.exitCode = 1;
-});
+}
